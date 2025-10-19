@@ -33,4 +33,219 @@
         .font-bold { font-weight: 700; }
         .font-medium { font-weight: 500; }
         .space-y-3 > * + * { margin-top: 12px; }
-        button { cursor: pointer; border: none; transition: all 0.3s
+        button { cursor: pointer; border: none; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #a855f7, #ec4899); color: white; padding: 12px 32px; border-radius: 8px; font-weight: 700; }
+        .btn-primary:hover { background: linear-gradient(135deg, #9333ea, #db2777); }
+        .btn-secondary { background: white; border: 2px solid #d1d5db; color: #1f2937; padding: 12px 32px; border-radius: 8px; font-weight: 700; }
+        .btn-secondary:hover { background-color: #f3f4f6; }
+        .input-answer { background: white; border: 2px solid #e5e7eb; padding: 16px; border-radius: 8px; text-align: left; font-size: 0.875rem; }
+        .input-answer:hover { border-color: #a855f7; background-color: #f3e8ff; }
+        .bg-white { background: white; }
+        .border-l { border-left: 4px solid; }
+        .min-h-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .p-6-container { padding: 24px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+
+        function QuizApp() {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [vehicleScores, setVehicleScores] = useState({
+                speaking: 0, writing: 0, activism: 0, policy: 0, art: 0
+            });
+            const [outcomeScores, setOutcomeScores] = useState({
+                authority: 0, worldview: 0, movement: 0, money: 0
+            });
+            const [showResults, setShowResults] = useState(false);
+
+            const questions = [
+                {
+                    question: "How do you naturally influence people?",
+                    answers: [
+                        { text: "Through words people read + think about over time", vehicle: "writing", outcome: null },
+                        { text: "By standing on stage or camera + leading conversations", vehicle: "speaking", outcome: null },
+                        { text: "Through creative expression + art", vehicle: "art", outcome: null },
+                        { text: "By organizing + mobilizing people for action", vehicle: "activism", outcome: null },
+                        { text: "By shaping policy + institutions", vehicle: "policy", outcome: null }
+                    ]
+                },
+                {
+                    question: "What's your big WHY?",
+                    answers: [
+                        { text: "I want to change how people think about things", vehicle: null, outcome: "worldview" },
+                        { text: "I want to be the expert everyone goes to", vehicle: null, outcome: "authority" },
+                        { text: "I want to build money + financial freedom", vehicle: null, outcome: "money" },
+                        { text: "I want to build a movement that creates real change", vehicle: null, outcome: "movement" }
+                    ]
+                },
+                {
+                    question: "Where does your best work happen?",
+                    answers: [
+                        { text: "In policy spaces or institutions", vehicle: "policy", outcome: null },
+                        { text: "At my desk doing research + writing", vehicle: "writing", outcome: null },
+                        { text: "In community spaces organizing with people", vehicle: "activism", outcome: null },
+                        { text: "On stages, in studios, in front of people", vehicle: "speaking", outcome: null },
+                        { text: "In galleries or creative studios", vehicle: "art", outcome: null }
+                    ]
+                },
+                {
+                    question: "What do people say after experiencing your work?",
+                    answers: [
+                        { text: "You helped me make more money from this", vehicle: null, outcome: "money" },
+                        { text: "You completely changed how I think about this", vehicle: null, outcome: "worldview" },
+                        { text: "You're the authority I trust", vehicle: null, outcome: "authority" },
+                        { text: "I want to join what you're building", vehicle: null, outcome: "movement" }
+                    ]
+                },
+                {
+                    question: "What's your real concern stepping into visibility?",
+                    answers: [
+                        { text: "If I become the face of this, my actual organizing work will be lost", vehicle: "activism", outcome: null },
+                        { text: "Navigating power + politics is hard AF—how do I do this without losing myself in the stew?", vehicle: "policy", outcome: null },
+                        { text: "Putting my ideas out there feels too exposing", vehicle: "writing", outcome: null },
+                        { text: "My art + creativity might get commercialized", vehicle: "art", outcome: null },
+                        { text: "Being on camera + speaking publicly makes me nervous", vehicle: "speaking", outcome: null }
+                    ]
+                }
+            ];
+
+            const combos = {
+                "speaking-authority": {
+                    title: "Michelle Obama ☀️ meets Oprah Winfrey 🌙",
+                    subtitle: "Your voice builds unquestionable credibility"
+                },
+                "speaking-worldview": { title: "Malala Yousafzai ☀️ meets Amanda Gorman 🌙", subtitle: "Your words reshape how people see everything" },
+                "speaking-movement": { title: "Alicia Garza ☀️ meets Stacey Abrams 🌙", subtitle: "Your voice mobilizes collective action" },
+                "speaking-money": { title: "Priyanka Chopra Jonas ☀️ meets Sheryl Sandberg 🌙", subtitle: "Your speaking is your revenue stream" },
+                "writing-authority": { title: "Toni Morrison ☀️ meets Chimamanda Ngozi Adichie 🌙", subtitle: "Your words become the reference point" },
+                "writing-worldview": { title: "Audre Lorde ☀️ meets bell hooks 🌙", subtitle: "Your writing rewires how people think" },
+                "writing-movement": { title: "Assata Shakur ☀️ meets Michelle Alexander 🌙", subtitle: "Your writing catalyzes movements" },
+                "writing-money": { title: "Roxane Gay ☀️ meets Ijeoma Oluo 🌙", subtitle: "Your words are your income" },
+                "activism-authority": { title: "Angela Davis ☀️ meets Vandana Shiva 🌙", subtitle: "Your organizing expertise is unquestionable" },
+                "activism-worldview": { title: "Tarana Burke ☀️ meets Wangari Maathai 🌙", subtitle: "Your organizing changes consciousness" },
+                "activism-movement": { title: "Patrisse Cullors ☀️ meets Loretta Ross 🌙", subtitle: "You ARE the movement builder" },
+                "activism-money": { title: "Rachel Rodgers ☀️ meets Rachel Cargle 🌙", subtitle: "You monetize your organizing + redefine wealth" },
+                "policy-authority": { title: "Kamala Harris ☀️ meets Ketanji Brown Jackson 🌙", subtitle: "Your policy expertise shapes institutions" },
+                "policy-worldview": { title: "Alexandria Ocasio-Cortez ☀️ meets Ilhan Omar 🌙", subtitle: "You reframe what's politically possible" },
+                "policy-movement": { title: "Stacey Abrams ☀️ meets Nina Turner 🌙", subtitle: "You connect grassroots power to policy change" },
+                "policy-money": { title: "Hillary Clinton ☀️ meets Mellody Hobson 🌙", subtitle: "Your policy expertise commands premium pricing" },
+                "art-authority": { title: "Alice Walker ☀️ meets Carrie Mae Weems 🌙", subtitle: "Your art IS the authority" },
+                "art-worldview": { title: "Tshabalala-Self ☀️ meets Zanele Muholi 🌙", subtitle: "Your art changes how people see the world" },
+                "art-movement": { title: "FKA twigs ☀️ meets Theaster Gates 🌙", subtitle: "Your art mobilizes collective culture-making" },
+                "art-money": { title: "Issa Rae ☀️ meets Ava DuVernay 🌙", subtitle: "Your art is a scalable business" }
+            };
+
+            const handleAnswer = (vehicle, outcome) => {
+                const newVehicle = { ...vehicleScores };
+                const newOutcome = { ...outcomeScores };
+                if (vehicle) newVehicle[vehicle]++;
+                if (outcome) newOutcome[outcome]++;
+                setVehicleScores(newVehicle);
+                setOutcomeScores(newOutcome);
+
+                if (currentQuestion < questions.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                } else {
+                    setShowResults(true);
+                }
+            };
+
+            const getDominantCombo = () => {
+                const maxVehicle = Object.keys(vehicleScores).reduce((a, b) => vehicleScores[a] > vehicleScores[b] ? a : b);
+                const maxOutcome = Object.keys(outcomeScores).reduce((a, b) => outcomeScores[a] > outcomeScores[b] ? a : b);
+                return `${maxVehicle}-${maxOutcome}`;
+            };
+
+            const resetQuiz = () => {
+                setCurrentQuestion(0);
+                setVehicleScores({ speaking: 0, writing: 0, activism: 0, policy: 0, art: 0 });
+                setOutcomeScores({ authority: 0, worldview: 0, movement: 0, money: 0 });
+                setShowResults(false);
+            };
+
+            if (showResults) {
+                const combo = combos[getDominantCombo()];
+                return (
+                    <div className="bg-gradient min-h-screen p-6-container">
+                        <div className="max-w-2xl">
+                            <div className="text-center mb-8">
+                                <h1 className="text-4xl font-bold text-white mb-2">🎙️ Madame Speaker Says</h1>
+                                <p className="text-pink-200 text-lg">Your Thought Leadership Path</p>
+                            </div>
+
+                            <div className="bg-white rounded shadow p-8 mb-8">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold text-gray mb-2">{combo.title}</h2>
+                                    <p className="text-lg text-gray mb-6">{combo.subtitle}</p>
+                                </div>
+                                <p className="text-sm text-gray mb-6">Your full results + personalized roadmap are ready!</p>
+                            </div>
+
+                            <div className="bg-white rounded shadow p-8">
+                                <h3 className="text-xl font-bold text-gray mb-4">Get Your Thought Leadership Roadmap</h3>
+                                <p className="text-sm text-gray mb-6">Enter your email to receive your complete results + personalized strategy.</p>
+                                
+                                <iframe 
+                                    src="https://lovekindcure.kit.com/82eedc0c4b"
+                                    style={{ width: '100%', height: '400px', border: 'none', borderRadius: '8px' }}
+                                    title="Get Your Thought Leadership Roadmap"
+                                />
+                                
+                                <p className="text-xs text-gray mt-6 text-center">💡 Use a working email so you don't miss your results!</p>
+                                
+                                <button onClick={resetQuiz} className="btn-secondary w-full mt-6">Take Quiz Again</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="bg-gradient min-h-screen p-6-container">
+                    <div className="max-w-2xl">
+                        <div className="text-center mb-12">
+                            <h1 className="text-4xl font-bold text-white mb-2">🎙️ Madame Speaker Says</h1>
+                            <p className="text-pink-200 text-lg mb-2">From the Madame Speaker Says Podcast</p>
+                            <p className="text-pink-300 text-xl">What's Your Thought Leadership Path?</p>
+                        </div>
+
+                        <div className="mb-8">
+                            <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+                                <span className="text-white text-sm">Question {currentQuestion + 1} of {questions.length}</span>
+                                <span className="text-white text-xs">{Math.round(((currentQuestion + 1) / questions.length) * 100)}%</span>
+                            </div>
+                            <div style={{ width: '100%', height: '12px', background: 'rgba(255,255,255,0.2)', borderRadius: '8px', overflow: 'hidden' }}>
+                                <div style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%`, height: '100%', background: 'linear-gradient(90deg, #f472b6, #dc2626)', transition: 'all 0.5s' }}></div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded shadow p-8">
+                            <h2 className="text-2xl font-bold text-gray mb-8">{questions[currentQuestion].question}</h2>
+                            
+                            <div className="space-y-3">
+                                {questions[currentQuestion].answers.map((answer, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleAnswer(answer.vehicle, answer.outcome)}
+                                        className="input-answer w-full"
+                                    >
+                                        {answer.text}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="mt-8 text-center text-gray text-sm">No right or wrong answers—just your path ✨</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<QuizApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
